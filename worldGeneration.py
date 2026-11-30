@@ -15,8 +15,11 @@ chunks: dict[tuple[int, int], "Chunk"] = {}
 _DirtSprites = [image.load(f"Images/Terrain/Ground/Dirt/Dirt{i}.png").convert() for i in range(1, 5)]
 
 #* ore
-_CoalOreSprites = [image.load(f"Images/Terrain/Ore/CoalOre/CoalOre{i}.png").convert() for i in range(1, 5)]
-_IronOreSprites = [image.load(f"Images/Terrain/Ore/IronOre/IronOre{i}.png").convert() for i in range(1, 5)]
+_CoalOreSprites =   [image.load(f"Images/Terrain/Ore/CoalOre/CoalOre{i}.png").convert() for i in range(1, 5)]
+_IronOreSprites =   [image.load(f"Images/Terrain/Ore/IronOre/IronOre{i}.png").convert() for i in range(1, 5)]
+_CopperOreSprites = [image.load(f"Images/Terrain/Ore/CopperOre/CopperOre{i}.png").convert() for i in range(1, 5)]
+
+_GoldOreSprites = [image.load(f"Images/Terrain/Ore/GoldOre/GoldOre{i}.png").convert() for i in range(1, 5)]
 _UraniumOreSprites = [image.load(f"Images/Terrain/Ore/UraniumOre/UraniumOre{i}.png").convert() for i in range(1, 5)]
 
 def createTileImages():
@@ -24,6 +27,8 @@ def createTileImages():
         "Dirt": _DirtSprites,
         "Coal": _CoalOreSprites,
         "IronOre": _IronOreSprites,
+        "CopperOre": _CopperOreSprites,
+        "GoldOre": _GoldOreSprites,
         "UraniumOre": _UraniumOreSprites,
     }
 
@@ -110,19 +115,29 @@ def getTileType(x, y, seed = seed):
     # persistence sounds like smoothness, the lower the smoother
     # nobody knows what lacunarity does maybe the higher the rougher
 
-    ironNoise = pnoise2(x / 8, y / 8, octaves = 3, persistence = 0.5, lacunarity = 2, base = seed + 100)
-
-    if ironNoise > 0.25:
-        return "IronOre"
-
     coalNoise = pnoise2(x / 18, y / 18, octaves = 6, persistence = 0.5, lacunarity = 2, base = seed + 200)
 
-    if coalNoise > 0.175:
+    if coalNoise > 0.275:
         return "Coal"
 
-    uraniumNoise = pnoise2(x / 18, y / 18, octaves = 6, persistence = 0.5, lacunarity = 2, base = seed + 300)
+    ironNoise = pnoise2(x / 8, y / 8, octaves = 3, persistence = 0.5, lacunarity = 2, base = seed + 100)
 
-    if uraniumNoise > 0.175:
+    if ironNoise > 0.35:
+        return "IronOre"
+
+    copperNoise = pnoise2(x / 14, y / 14, octaves = 4, persistence = 0.5, lacunarity = 2, base = seed + 400)
+
+    if copperNoise > 0.25:
+        return "CopperOre"
+
+    goldNoise = pnoise2(x / 10, y / 10, octaves = 2, persistence = 0.6, lacunarity = 2, base = seed + 500)
+
+    if goldNoise > 0.3:
+        return "GoldOre"
+
+    uraniumNoise = pnoise2(x / 12, y / 12, octaves = 6, persistence = 0.5, lacunarity = 2, base = seed + 300)
+    
+    if uraniumNoise > 0.3:
         return "UraniumOre"
 
     return "Dirt"

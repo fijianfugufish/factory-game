@@ -35,6 +35,21 @@ class Items(Enum):
     ReinforcedPlate = 22
     SimpleMechanicParts = 23
     CopperWire = 24
+    GoldOre = 25
+    GoldIngot = 26
+    GoldWire = 27
+    SimpleCircuit = 28
+    AdvancedCircuit = 29
+    CPU = 30
+    CopperPlate = 31
+    AdvancedMechanicParts = 32
+    TitantiumSpring = 33
+    TitantiumGear = 34
+    Radar = 35
+    Diamond = 36
+    TungstenOre = 37
+    TungstenIngot = 38
+    TungstenPlate = 39
 
 @dataclass
 class Recipe():
@@ -71,6 +86,30 @@ copperIngotRecipe = Recipe(
     time = 2,
 )
 
+goldIngotRecipe = Recipe(
+    ingredients = {
+        Items.GoldOre: 1,
+        },
+    result = [Items.GoldIngot, 1],
+    time = 4,
+)
+
+tungstenIngotRecipe = Recipe(
+    ingredients = {
+        Items.TungstenOre: 1,
+        },
+    result = [Items.TungstenIngot, 1],
+    time = 4,
+)
+
+diamondRecipe = Recipe(
+    ingredients = {
+        Items.Coal: 10,
+        },
+    result = [Items.Diamond, 1],
+    time = 4,
+)
+
 #* plate recipes
 
 ironPlateRecipe = Recipe(
@@ -81,12 +120,28 @@ ironPlateRecipe = Recipe(
     time = 1,
 )
 
+copperPlateRecipe = Recipe(
+    ingredients = {
+        Items.CopperIngot: 1,
+        },
+    result = [Items.CopperPlate, 1],
+    time = 1,
+)
+
 steelPlateRecipe = Recipe(
     ingredients = {
         Items.SteelIngot: 1,
         },
     result = [Items.SteelPlate, 1],
     time = 1,
+)
+
+tungstenPlateRecipe = Recipe(
+    ingredients = {
+        Items.TungstenIngot: 1,
+        },
+    result = [Items.TungstenPlate, 1],
+    time = 2,
 )
 
 reinforcedPlateRecipe = Recipe(
@@ -133,6 +188,58 @@ copperWireRecipe = Recipe(
         },
     result = [Items.CopperWire, 2],
     time = 1.5,
+)
+
+goldWireRecipe = Recipe(
+    ingredients = {
+        Items.GoldIngot: 1,
+        },
+    result = [Items.GoldWire, 2],
+    time = 3,
+)
+
+#* circuit recipe
+
+simpleCircuitRecipe = Recipe(
+    ingredients = {
+        Items.CopperWire: 3,
+        Items.CopperPlate: 1,
+        },
+    result = [Items.SimpleCircuit, 1],
+    time = 5,
+)
+
+advancedCircuitRecipe = Recipe(
+    ingredients = {
+        Items.GoldWire: 3,
+        Items.SimpleCircuit: 1,
+        },
+    result = [Items.AdvancedCircuit, 1],
+    time = 10,
+)
+
+#* cpu recipe
+
+CPURecipe = Recipe(
+    ingredients = {
+        Items.AdvancedMechanicParts: 1,
+        Items.IronPlate: 1,
+        Items.AdvancedCircuit: 1,
+        },
+    result = [Items.CPU, 1],
+    time = 10,
+)
+
+#* radar recipe
+
+radarRecipe = Recipe(
+    ingredients = {
+        Items.TungstenPlate: 1,
+        Items.CopperWire: 1,
+        Items.CPU: 1,
+        },
+    result = [Items.Radar, 1],
+    time = 10,
 )
 
 #* frame recipe
@@ -185,6 +292,16 @@ simpleMechanicPartsRecipe = Recipe(
         Items.IronScrew: 1,
         },
     result = [Items.SimpleMechanicParts, 1],
+    time = 10,
+)
+
+advancedMechanicPartsRecipe = Recipe(
+    ingredients = {
+        Items.SimpleMechanicParts: 1,
+        Items.TitantiumGear: 1,
+        Items.TitantiumSpring: 1,
+        },
+    result = [Items.AdvancedMechanicParts, 1],
     time = 10,
 )
 
@@ -315,7 +432,7 @@ basicFurnace = Machine(
 
 advancedFurnace = Machine(
     type = "AdvancedFurnace",
-    recipes = [steelIngotRecipe, ironIngotRecipe, copperIngotRecipe],
+    recipes = [steelIngotRecipe, ironIngotRecipe, copperIngotRecipe, goldIngotRecipe],
     progress = 0,
     speedMultiplier = 2,
     maxItems = 5,
@@ -324,25 +441,25 @@ advancedFurnace = Machine(
 
 basicPress = Machine(
     type = "BasicPress",
-    recipes = [ironPlateRecipe, steelPlateRecipe],
+    recipes = [ironPlateRecipe, steelPlateRecipe, copperPlateRecipe, tungstenPlateRecipe, diamondRecipe],
     progress = 0,
     speedMultiplier = 1,
-    maxItems = 5,
+    maxItems = 11,
     size = (2, 2)
 )
 
 basicAssembler = Machine(
     type = "BasicAssembler",
-    recipes = [steelFrameRecipe, reinforcedPlateRecipe, simpleMechanicPartsRecipe],
+    recipes = [steelFrameRecipe, reinforcedPlateRecipe, simpleMechanicPartsRecipe, simpleCircuitRecipe, advancedCircuitRecipe, CPURecipe, advancedMechanicPartsRecipe, radarRecipe],
     progress = 0,
     speedMultiplier = 1,
-    maxItems = 7,
+    maxItems = 10,
     size = (3, 2)
 )
 
 basicExtruder = Machine(
     type = "BasicExtruder",
-    recipes = [ironRodRecipe, steelRodRecipe, copperWireRecipe],
+    recipes = [ironRodRecipe, steelRodRecipe, copperWireRecipe, goldWireRecipe],
     progress = 0,
     speedMultiplier = 1,
     maxItems = 5,
@@ -381,7 +498,7 @@ superCutter = Machine(
 basicDrill = Producer(
     type = "BasicDrill",
     material = None,
-    canHarvest = [Items.Coal, Items.IronOre, Items.UraniumOre],
+    canHarvest = [Items.Coal, Items.IronOre, Items.UraniumOre, Items.CopperOre, Items.GoldOre],
     speed = 4,
     efficiency = 1,
     maxItems = 5,
@@ -488,7 +605,6 @@ class Factory():
         del self.machines[machineid]
     
     def addTransport(self, transportTemplate: Transport) -> int:
-        
         transport = deepcopy(transportTemplate)
         
         transport.id = self.nextid

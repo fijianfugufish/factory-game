@@ -632,6 +632,8 @@ class ParticleSystem():
     
     solidCache = OrderedDict()
     maxSolidCache = 4096
+    
+    quantisationTable = tuple(round(round(i * 7 / 255) * 255 / 7) for i in range(256))
         
     def __init__(self):
         self.x = 0
@@ -762,19 +764,19 @@ class ParticleSystem():
 
             speed = max(0, lerp(self.startSpeed, self.endSpeed, t) + particle.speedOffset)
 
+            particle.w = self.size[0] * lerp(particle.wStart, self.endSize, t)
+            particle.h = self.size[1] * lerp(particle.hStart, self.endSize, t)
+
             if particle.space == "Local":
                 particle.xOffset += particle.xDirection * speed * dt
                 particle.yOffset += particle.yDirection * speed * dt
 
-                particle.x = (self.x + particle.localX + particle.xOffset + self.xOffset)
-                particle.y = (self.y + particle.localY + particle.yOffset + self.yOffset)
+                particle.x = self.x + particle.localX + particle.xOffset + self.xOffset
+                particle.y = self.y + particle.localY + particle.yOffset + self.yOffset 
 
             else:
-                particle.worldX += particle.xDirection * speed * dt
-                particle.worldY += particle.yDirection * speed * dt
-            
-            particle.w = self.size[0] * lerp(particle.wStart, self.endSize, t)
-            particle.h = self.size[1] * lerp(particle.hStart, self.endSize, t)
+                particle.worldX += (particle.xDirection * speed * dt) 
+                particle.worldY += (particle.yDirection * speed * dt)
             
             particle.color = lerpColor(particle.startColor, particle.endColor, t)
             particle.opacity = int(lerp(self.startOpacity, self.endOpacity, t))
@@ -809,11 +811,11 @@ class ParticleSystem():
             h = max(1, int(particle.h))
 
             if particle.space == "World":
-                x = int(particle.worldX - cameraX)
-                y = int(particle.worldY - cameraY)
+                x = int(particle.worldX - cameraX) - w // 2
+                y = int(particle.worldY - cameraY) - h // 2
             else:
-                x = int(particle.x)
-                y = int(particle.y)
+                x = int(particle.x) - w // 2
+                y = int(particle.y) - h // 2
 
             # offscreen culling
             if (x + w <= 0 or y + h <= 0 or x >= screenW or y >= screenH):
@@ -827,18 +829,19 @@ class ParticleSystem():
             blits.append((surface, (x, y)))
 
         if blits:
-            window.blits(blits, doreturn=False)
+            window.blits(blits, doreturn = False)
 
     @classmethod
     def getSurface(cls, particle, w, h):
-        # reduce colors
+        q = cls.quantisationTable
+
         color = (
-            particle.color[0] // 32 * 32,
-            particle.color[1] // 32 * 32,
-            particle.color[2] // 32 * 32
+            q[particle.color[0]],
+            q[particle.color[1]],
+            q[particle.color[2]]
         )
 
-        opacity = particle.opacity // 32 * 32
+        opacity = q[particle.opacity]
 
         key = (id(particle.image), w, h, color, opacity)
 
@@ -873,11 +876,12 @@ class ParticleSystem():
 
     @classmethod
     def getSolidSurface(cls, w, h, color, opacity):
-        # quantise colour and opacity
-        r = color[0] & 0xE0
-        g = color[1] & 0xE0
-        b = color[2] & 0xE0
-        a = opacity & 0xE0
+        q = cls.quantisationTable
+
+        r = q[color[0]]
+        g = q[color[1]]
+        b = q[color[2]]
+        a = q[opacity]
 
         key = (w, h, r, g, b, a)
 
@@ -894,7 +898,7 @@ class ParticleSystem():
         cache[key] = surface
 
         if len(cache) > cls.maxSolidCache:
-            cache.popitem(last=False)
+            cache.popitem(last = False)
 
         return surface
 

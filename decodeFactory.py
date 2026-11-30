@@ -70,20 +70,27 @@ _TwoWayDistributor  = image.load(f"Images/Router/TwoWayDistributor.png").convert
 
 #* items
 _CoalSprite        = image.load("Images/Item/Ore/Coal.png").convert_alpha()
+_DiamondSprite     = image.load("Images/Item/Ore/Diamond.png").convert_alpha()
 _IronOreSprite     = image.load("Images/Item/Ore/IronOre.png").convert_alpha()
 _CopperOreSprite   = image.load("Images/Item/Ore/CopperOre.png").convert_alpha()
+_GoldOreSprite     = image.load("Images/Item/Ore/GoldOre.png").convert_alpha()
 _TitaniumOreSprite = image.load("Images/Item/Ore/TitaniumOre.png").convert_alpha()
 _UraniumOreSprite  = image.load("Images/Item/Ore/UraniumOre.png").convert_alpha()
+_TungstenOreSprite = image.load("Images/Item/Ore/TungstenOre.png").convert_alpha()
 
 _SteelIngotSprite    = image.load("Images/Item/Ingot/SteelIngot.png").convert_alpha()
 _IronIngotSprite     = image.load("Images/Item/Ingot/IronIngot.png").convert_alpha()
 _CopperIngotSprite   = image.load("Images/Item/Ingot/CopperIngot.png").convert_alpha()
+_GoldIngotSprite     = image.load("Images/Item/Ingot/GoldIngot.png").convert_alpha()
 _TitaniumIngotSprite = image.load("Images/Item/Ingot/TitaniumIngot.png").convert_alpha()
+_TungstenIngotSprite = image.load("Images/Item/Ingot/TungstenIngot.png").convert_alpha()
 
 _SteelPlateSprite      = image.load("Images/Item/Plate/SteelPlate.png").convert_alpha()
 _IronPlateSprite       = image.load("Images/Item/Plate/IronPlate.png").convert_alpha()
+_CopperPlateSprite     = image.load("Images/Item/Plate/CopperPlate.png").convert_alpha()
 _TitaniumPlateSprite   = image.load("Images/Item/Plate/IronPlate.png").convert_alpha()
 _ReinforcedPlateSprite = image.load("Images/Item/Plate/ReinforcedPlate.png").convert_alpha()
+_TungstenPlateSprite   = image.load("Images/Item/Plate/TungstenPlate.png").convert_alpha()
 
 _IronRodSprite     = image.load("Images/Item/Rod/IronRod.png").convert_alpha()
 _SteelRodSprite    = image.load("Images/Item/Rod/SteelRod.png").convert_alpha()
@@ -91,16 +98,28 @@ _TitaniumRodSprite = image.load("Images/Item/Rod/TitaniumRod.png").convert_alpha
 _UraniumRodSprite  = image.load("Images/Item/Rod/UraniumRod.png").convert_alpha()
 
 _CopperWireSprite = image.load("Images/Item/Wire/CopperWire.png").convert_alpha()
+_GoldWireSprite   = image.load("Images/Item/Wire/GoldWire.png").convert_alpha()
 
 _SteelFrameSprite = image.load("Images/Item/Frame/Frame.png").convert_alpha()
 
-_IronGearSprite   = image.load("Images/Item/Gear/IronGear.png").convert_alpha()
-_IronSpringSprite = image.load("Images/Item/Spring/IronSpring.png").convert_alpha()
-_IronScrewSprite  = image.load("Images/Item/Screw/IronScrew.png").convert_alpha()
+_IronGearSprite       = image.load("Images/Item/Gear/IronGear.png").convert_alpha()
+_IronSpringSprite     = image.load("Images/Item/Spring/IronSpring.png").convert_alpha()
+_IronScrewSprite      = image.load("Images/Item/Screw/IronScrew.png").convert_alpha()
+_TitaniumGearSprite   = image.load("Images/Item/Gear/TitaniumGear.png").convert_alpha()
+_TitaniumSpringSprite = image.load("Images/Item/Spring/TitaniumSpring.png").convert_alpha()
 
-_SimpleMechanicPartsSprite = image.load("Images/Item/MechanicParts/SimpleMechanicParts.png").convert_alpha()
+_SimpleMechanicPartsSprite   = image.load("Images/Item/MechanicParts/SimpleMechanicParts.png").convert_alpha()
+_AdvancedMechanicPartsSprite = image.load("Images/Item/MechanicParts/AdvancedMechanicParts.png").convert_alpha()
+
+_SimpleCircuitSprite   = image.load("Images/Item/Circuit/SimpleCircuit.png").convert_alpha()
+_AdvancedCircuitSprite = image.load("Images/Item/Circuit/AdvancedCircuit.png").convert_alpha()
+
+_CentralProcessingUnit = image.load("Images/Item/ComputerParts/CPU.png").convert_alpha()
+_RadarSprite = image.load("Images/Item/ComputerParts/Radar.png").convert_alpha()
 
 #* particles
+_TwinkleParticle = image.load("Images/Particle/Twinkle.png").convert_alpha()
+
 _EldarParticle = image.load("Images/eldar1.png").convert_alpha()
 _JoshParticle = image.load("Images/josh1.png").convert_alpha()
 
@@ -113,7 +132,8 @@ class Producer(pygameui.AnimatableSprite):
         materialColor = {
             "Coal":       (10, 10, 10),
             "IronOre":    (240, 240, 240),
-            "CopperOre":  (233, 133, 55),
+            "CopperOre":  (206, 146, 72), 
+            "GoldOre":    (217, 189, 89),
             "UraniumOre": (73, 130, 82),
             None: None
         }[material]
@@ -555,6 +575,74 @@ class Router(pygameui.Sprite):
         
         self.worldPos = worldPos
 
+def addUraniumParticles(object, multiplier):
+    object.particles = pygameui.ParticleSystem()
+    object.particles.particleSpace = "World"
+    #object.particles.particleImage = _EldarParticle
+    
+    object.particles.maxLifetime = 3
+    object.particles.maxLifetimeUncerainty = 1
+    
+    object.particles.startSize = 1
+    object.particles.endSize = 0
+    object.particles.sizeUncertainty = 0.7
+    
+    object.particles.startOpacity = 255
+    object.particles.endOpacity = 0
+    
+    object.particles.startSpeed = 1.25 * multiplier
+    object.particles.endSpeed = 5 * multiplier
+    object.particles.speedUncertainty = 10
+    
+    object.particles.startColor = (50, 255, 100)
+    object.particles.endColor = (0, 0, 0)
+    object.particles.startColorUncertainty = 50
+    object.particles.endColorUncertainty = 20
+    
+    object.particles.burstEmission = int(0.5 * multiplier)
+    object.particles.burstUncertainty = 1
+    object.particles.emissionSpeed = 2 / multiplier
+    object.particles.emissionSpeedUncertainty = 0.2
+    object.particles.emissionType = "Area"
+    object.particles.emissionArcWidth = 360
+    object.particles.emissionArea = (8 * multiplier, 8 * multiplier)
+
+    object.particles.size = (1.25 * multiplier, 1.25 * multiplier)
+
+def addTwinkleParticles(object, multiplier):
+    object.particles = pygameui.ParticleSystem()
+    object.particles.particleSpace = "World"
+    object.particles.particleImage = _TwinkleParticle
+    
+    object.particles.maxLifetime = 1
+    object.particles.maxLifetimeUncerainty = 0.5
+    
+    object.particles.startSize = 1
+    object.particles.endSize = 0
+    object.particles.sizeUncertainty = 0.7
+    
+    object.particles.startOpacity = 255
+    object.particles.endOpacity = 255
+    
+    object.particles.startSpeed = 0
+    object.particles.endSpeed = 0
+    object.particles.speedUncertainty = 0
+    
+    object.particles.startColor = (255, 255, 255)
+    object.particles.endColor = (255, 255, 255)
+    object.particles.startColorUncertainty = 0
+    object.particles.endColorUncertainty = 0
+    
+    object.particles.burstEmission = 1
+    object.particles.burstUncertainty = 0
+    object.particles.emissionSpeed = 2 / multiplier
+    object.particles.emissionSpeedUncertainty = 0.2
+    object.particles.emissionType = "Area"
+    object.particles.emissionArcWidth = 360
+    object.particles.emissionArea = (8 * multiplier, 8 * multiplier)
+
+    object.particles.size = (5 * multiplier, 5 * multiplier)
+
 class Item(pygameui.Sprite):
     def __init__(self, x, y, item, **kwargs):
         self.particles = None
@@ -564,10 +652,20 @@ class Item(pygameui.Sprite):
         match item:
             case fac.Items.Coal:
                 self.changeImage(_CoalSprite)
+            case fac.Items.Diamond:
+                self.changeImage(_DiamondSprite)
+                
+                multiplier = (TILESIZE / 16)
+                
+                if multiplier > 2:
+                    addTwinkleParticles(self, multiplier)
+                    
             case fac.Items.IronOre:
                 self.changeImage(_IronOreSprite)
             case fac.Items.CopperOre:
                 self.changeImage(_CopperOreSprite)
+            case fac.Items.GoldOre:
+                self.changeImage(_GoldOreSprite)
             case fac.Items.TitaniumOre:
                 self.changeImage(_TitaniumOreSprite)
             case fac.Items.UraniumOre:
@@ -576,52 +674,36 @@ class Item(pygameui.Sprite):
                 multiplier = (TILESIZE / 16)
                 
                 if multiplier > 2:
-                    self.particles = pygameui.ParticleSystem()
-                    self.particles.particleSpace = "World"
-                    #self.particles.particleImage = _EldarParticle
-                    
-                    self.particles.maxLifetime = 3
-                    self.particles.maxLifetimeUncerainty = 1
-                    
-                    self.particles.startSize = 1
-                    self.particles.endSize = 0
-                    self.particles.sizeUncertainty = 0.7
-                    
-                    self.particles.startOpacity = 255
-                    self.particles.endOpacity = 0
-                    
-                    self.particles.startSpeed = 1.25 * multiplier
-                    self.particles.endSpeed = 5 * multiplier
-                    self.particles.speedUncertainty = 10
-                    
-                    self.particles.startColor = (50, 255, 100)
-                    self.particles.endColor = (0, 0, 0)
-                    self.particles.startColorUncertainty = 50
-                    self.particles.endColorUncertainty = 20
-                    
-                    self.particles.burstEmission = int(0.5 * multiplier)
-                    self.particles.burstUncertainty = 1
-                    self.particles.emissionSpeed = 2 / multiplier
-                    self.particles.emissionSpeedUncertainty = 0.2
-                    self.particles.emissionType = "Area"
-                    self.particles.emissionArcWidth = 360
-                    self.particles.emissionArea = (8 * multiplier, 8 * multiplier)
-                
-                    self.particles.size = (1.25 * multiplier, 1.25 * multiplier)
-                
+                    addUraniumParticles(self, multiplier)
+            
+            case fac.Items.TungstenOre:
+                self.changeImage(_TungstenOreSprite)
+             
             case fac.Items.SteelIngot:
                 self.changeImage(_SteelIngotSprite)
             case fac.Items.IronIngot:
                 self.changeImage(_IronIngotSprite)
             case fac.Items.CopperIngot:
                 self.changeImage(_CopperIngotSprite)
+            case fac.Items.GoldIngot:
+                self.changeImage(_GoldIngotSprite)
+                
+                multiplier = (TILESIZE / 16)
+                
+                if multiplier > 2:
+                    addTwinkleParticles(self, multiplier)
+                    
             case fac.Items.TitaniumIngot:
                 self.changeImage(_TitaniumIngotSprite)
+            case fac.Items.TungstenIngot:
+                self.changeImage(_TungstenIngotSprite)
                 
             case fac.Items.SteelPlate:
                 self.changeImage(_SteelPlateSprite)
             case fac.Items.IronPlate:
                 self.changeImage(_IronPlateSprite)
+            case fac.Items.CopperPlate:
+                self.changeImage(_CopperPlateSprite)
             case fac.Items.TitaniumPlate:
                 self.changeImage(_TitaniumPlateSprite)
             case fac.Items.ReinforcedPlate:
@@ -636,8 +718,15 @@ class Item(pygameui.Sprite):
             case fac.Items.UraniumRod:
                 self.changeImage(_UraniumRodSprite)   
                 
+                multiplier = (TILESIZE / 16)
+                
+                if multiplier > 2:
+                    addUraniumParticles(self, multiplier)
+                
             case fac.Items.CopperWire:
                 self.changeImage(_CopperWireSprite)
+            case fac.Items.GoldWire:
+                self.changeImage(_GoldWireSprite)
             
             case fac.Items.SteelFrame:
                 self.changeImage(_SteelFrameSprite)
@@ -648,9 +737,26 @@ class Item(pygameui.Sprite):
                 self.changeImage(_IronScrewSprite)  
             case fac.Items.IronSpring:
                 self.changeImage(_IronSpringSprite)
+            case fac.Items.TitantiumGear:
+                self.changeImage(_TitaniumGearSprite)
+            case fac.Items.TitantiumSpring:
+                self.changeImage(_TitaniumSpringSprite)
                 
             case fac.Items.SimpleMechanicParts:
                 self.changeImage(_SimpleMechanicPartsSprite)
+            case fac.Items.AdvancedMechanicParts:
+                self.changeImage(_AdvancedMechanicPartsSprite)
+                
+            case fac.Items.SimpleCircuit:
+                self.changeImage(_SimpleCircuitSprite)
+            case fac.Items.AdvancedCircuit:
+                self.changeImage(_AdvancedCircuitSprite)
+                
+            case fac.Items.CPU:
+                self.changeImage(_CentralProcessingUnit)
+                
+            case fac.Items.Radar:
+                self.changeImage(_RadarSprite)
                 
             case _:
                 raise ValueError(f"unknown item type {item.name!r}")
