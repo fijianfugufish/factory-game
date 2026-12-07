@@ -580,6 +580,7 @@ class Particle():
         "worldX", "worldY",
         "localX", "localY",
         "xOffset", "yOffset",
+        "rotation", "rotationSpeedOffset",
         "xDirection", "yDirection",
         "speedOffset",
         "lifetime", "totalLifetime",
@@ -607,6 +608,9 @@ class Particle():
         self.xDirection = 0
         self.yDirection = 0
         self.speedOffset = 0
+        
+        self.rotation = 0
+        self.rotationSpeedOffset = 0
 
         self.lifetime = 0
         self.totalLifetime = 0
@@ -668,6 +672,13 @@ class ParticleSystem():
         self.endSpeed = 20
         self.speedUncertainty = 10
         
+        self.startRotation = 0
+        self.rotationUncertainty = 0
+
+        self.startRotationSpeed = 0
+        self.endRotationSpeed = 0
+        self.rotationSpeedUncertainty = 0
+        
         self.startColor = (50, 255, 100)
         self.endColor = (0, 0, 0)
         self.startColorUncertainty = 50
@@ -725,6 +736,9 @@ class ParticleSystem():
                 
                 particle.speedOffset = uniform(-self.speedUncertainty, self.speedUncertainty)
                 
+                particle.rotation = (self.startRotation + uniform(-self.rotationUncertainty, self.rotationUncertainty)) % 360
+                particle.rotationSpeedOffset = uniform(-self.rotationSpeedUncertainty, self.rotationSpeedUncertainty)
+                
                 size = max(0, self.startSize + uniform(-self.sizeUncertainty, self.sizeUncertainty))
                 
                 particle.wStart = size
@@ -763,6 +777,9 @@ class ParticleSystem():
             t = max(0, min(1, 1 - particle.lifetime / particle.totalLifetime))
 
             speed = max(0, lerp(self.startSpeed, self.endSpeed, t) + particle.speedOffset)
+            
+            rotationSpeed = (lerp(self.startRotationSpeed, self.endRotationSpeed, t) + particle.rotationSpeedOffset)
+            particle.rotation = (particle.rotation + rotationSpeed * dt) % 360
 
             particle.w = self.size[0] * lerp(particle.wStart, self.endSize, t)
             particle.h = self.size[1] * lerp(particle.hStart, self.endSize, t)
@@ -770,10 +787,6 @@ class ParticleSystem():
             if particle.space == "Local":
                 particle.xOffset += particle.xDirection * speed * dt
                 particle.yOffset += particle.yDirection * speed * dt
-
-                particle.x = self.x + particle.localX + particle.xOffset + self.xOffset
-                particle.y = self.y + particle.localY + particle.yOffset + self.yOffset 
-
             else:
                 particle.worldX += (particle.xDirection * speed * dt) 
                 particle.worldY += (particle.yDirection * speed * dt)
@@ -811,25 +824,30 @@ class ParticleSystem():
             h = max(1, int(particle.h))
 
             if particle.space == "World":
-                x = int(particle.worldX - cameraX) - w // 2
-                y = int(particle.worldY - cameraY) - h // 2
+                x = round(particle.worldX - cameraX)
+                y = round(particle.worldY - cameraY)
             else:
-                x = int(particle.x) - w // 2
-                y = int(particle.y) - h // 2
-
-            # offscreen culling
-            if (x + w <= 0 or y + h <= 0 or x >= screenW or y >= screenH):
-                continue
+                x = round(self.x + particle.localX + particle.xOffset + self.xOffset)
+                y = round(self.y + particle.localY + particle.yOffset + self.yOffset)
 
             if particle.image is None:
-                surface = getSolid(w, h, particle.color, particle.opacity)
+                surface = getSolid(w, h, particle.color, particle.opacity, particle.rotation)
             else:
                 surface = getImage(particle, w, h)
+
+            sw, sh = surface.get_size()
+
+            x -= sw // 2
+            y -= sh // 2
+
+            # offscreen culling
+            if (x + sw <= 0 or y + sh <= 0 or x >= screenW or y >= screenH):
+                continue
 
             blits.append((surface, (x, y)))
 
         if blits:
-            window.blits(blits, doreturn = False)
+            window.blits(blits, doreturn=False)
 
     @classmethod
     def getSurface(cls, particle, w, h):
@@ -843,7 +861,9 @@ class ParticleSystem():
 
         opacity = q[particle.opacity]
 
-        key = (id(particle.image), w, h, color, opacity)
+        rotation = (round(particle.rotation / 15) * 15) % 360
+
+        key = (id(particle.image), w, h, color, opacity, rotation)
 
         cache = cls.surfaceCache
 
@@ -867,6 +887,9 @@ class ParticleSystem():
 
             surface.set_alpha(opacity)
 
+        if rotation != 0:
+            surface = transform.rotate(surface, -rotation)
+
         cache[key] = surface
 
         if len(cache) > cls.maxCachedSurfaces:
@@ -875,15 +898,17 @@ class ParticleSystem():
         return surface
 
     @classmethod
-    def getSolidSurface(cls, w, h, color, opacity):
+    def getSolidSurface(cls, w, h, color, opacity, rotation = 0):
         q = cls.quantisationTable
 
         r = q[color[0]]
         g = q[color[1]]
         b = q[color[2]]
         a = q[opacity]
+        
+        rotation = (round(rotation / 15) * 15) % 360
 
-        key = (w, h, r, g, b, a)
+        key = (w, h, r, g, b, a, rotation)
 
         cache = cls.solidCache
         surface = cache.get(key)
@@ -895,6 +920,9 @@ class ParticleSystem():
         surface = Surface((w, h), SRCALPHA)
         surface.fill((r, g, b, a))
 
+        if rotation != 0:
+            surface = transform.rotate(surface, -rotation)
+        
         cache[key] = surface
 
         if len(cache) > cls.maxSolidCache:

@@ -609,15 +609,15 @@ def addUraniumParticles(object, multiplier):
 
     object.particles.size = (1.25 * multiplier, 1.25 * multiplier)
 
-def addTwinkleParticles(object, multiplier):
+def addTwinkleParticles(object, multiplier, amount = 1):
     object.particles = pygameui.ParticleSystem()
-    object.particles.particleSpace = "World"
+    object.particles.particleSpace = "Local"
     object.particles.particleImage = _TwinkleParticle
     
-    object.particles.maxLifetime = 1
-    object.particles.maxLifetimeUncerainty = 0.5
+    object.particles.maxLifetime = 0.5
+    object.particles.maxLifetimeUncerainty = 0.1
     
-    object.particles.startSize = 1
+    object.particles.startSize = 0.8
     object.particles.endSize = 0
     object.particles.sizeUncertainty = 0.7
     
@@ -628,6 +628,11 @@ def addTwinkleParticles(object, multiplier):
     object.particles.endSpeed = 0
     object.particles.speedUncertainty = 0
     
+    object.particles.rotationUncertainty = 180
+    object.particles.startRotationSpeed = 0
+    object.particles.endRotationSpeed = 0
+    object.particles.rotationSpeedUncertainty = 200
+    
     object.particles.startColor = (255, 255, 255)
     object.particles.endColor = (255, 255, 255)
     object.particles.startColorUncertainty = 0
@@ -635,7 +640,7 @@ def addTwinkleParticles(object, multiplier):
     
     object.particles.burstEmission = 1
     object.particles.burstUncertainty = 0
-    object.particles.emissionSpeed = 2 / multiplier
+    object.particles.emissionSpeed = (2 / multiplier) / amount
     object.particles.emissionSpeedUncertainty = 0.2
     object.particles.emissionType = "Area"
     object.particles.emissionArcWidth = 360
@@ -691,7 +696,7 @@ class Item(pygameui.Sprite):
                 multiplier = (TILESIZE / 16)
                 
                 if multiplier > 2:
-                    addTwinkleParticles(self, multiplier)
+                    addTwinkleParticles(self, multiplier, 0.5)
                     
             case fac.Items.TitaniumIngot:
                 self.changeImage(_TitaniumIngotSprite)

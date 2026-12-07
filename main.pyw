@@ -34,6 +34,7 @@ def main():
     
     BuildMenu.init()
     
+    
     reference = pygameui.Label(1305, 890, 0, 0, text = "0.3.1-pre-aplpha")
     reference.font = font.Font("fonts/pixelfont.ttf", 14)
     
